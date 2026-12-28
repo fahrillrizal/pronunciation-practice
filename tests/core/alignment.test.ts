@@ -60,6 +60,20 @@ describe("dtw", () => {
 });
 
 describe("segmentByPath", () => {
+  it("keeps unmapped phonemes empty around a short single-frame clip", () => {
+    const phonemes = ["T", "IH", "P"].map((phoneme, i) => ({
+      phoneme, startMs: i * 15, endMs: (i + 1) * 15,
+    }));
+    const alignment = dtw(matrix([[1], [2]]), matrix([[1]]));
+    const { measurements, userSpans } = segmentByPath(phonemes, 2, 12, alignment);
+    assert.deepEqual(measurements.map((m) => m.userDurationMs), [0, 12, 0]);
+    assert.deepEqual(userSpans, [
+      { startMs: 0, endMs: 0 },
+      { startMs: 0, endMs: 12 },
+      { startMs: 12, endMs: 12 },
+    ]);
+  });
+
   it("projects phoneme durations through the path and preserves the user frame count", () => {
     const phonemes = [
       { phoneme: "A", startMs: 0, endMs: 36 },
@@ -67,11 +81,11 @@ describe("segmentByPath", () => {
     ];
     const reference = matrix([[0], [0], [5], [5]]);
     const user = matrix([[0], [0], [0], [0], [5], [5]]);
-    const { measurements, userSpans } = segmentByPath(phonemes, reference.length, user.length, dtw(reference, user));
+    const { measurements, userSpans } = segmentByPath(phonemes, reference.length, 87, dtw(reference, user));
 
     assert.deepEqual(measurements.map((m) => m.mappedFrames), [4, 2]);
-    assert.equal(measurements[0].userDurationMs, 40);
-    assert.deepEqual(userSpans, [{ startMs: 0, endMs: 40 }, { startMs: 40, endMs: 60 }]);
+    assert.equal(measurements[0].userDurationMs, 51);
+    assert.deepEqual(userSpans, [{ startMs: 0, endMs: 51 }, { startMs: 51, endMs: 87 }]);
   });
 });
 

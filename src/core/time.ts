@@ -7,10 +7,6 @@ export function frameCenterMs(frame: FrameIndex): Milliseconds {
   return ((frame * HOP_LENGTH + FRAME_SIZE / 2) / SAMPLE_RATE) * 1000;
 }
 
-export function framesToMs(frameCount: number): Milliseconds {
-  return frameCount * FRAME_MS;
-}
-
 export function msToSamples(ms: Milliseconds, sampleRate: number): number {
   return Math.round((ms / 1000) * sampleRate);
 }

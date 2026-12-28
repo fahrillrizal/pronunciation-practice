@@ -1,11 +1,14 @@
 import { Play } from "lucide-react";
-import type { ScreenState, WordAnalysis } from "@/types";
+import { toIpa } from "@/core/ipa";
+import { IPA_SOURCE } from "@/data";
+import type { ScreenState, WordAnalysis, WordIpa } from "@/types";
 import { getWordResult } from "@/lib/word-result";
 import { ResultBadge } from "@/components/ui";
 import type { VadPhase } from "@/core/vad";
 
 interface WordDisplayProps {
   word: string;
+  ipa: WordIpa;
   analysis: WordAnalysis | null;
   state: ScreenState;
   phase: VadPhase | null;
@@ -32,6 +35,7 @@ const PHONEME_STYLE: Record<string, string> = {
 
 export function WordDisplay({
   word,
+  ipa,
   analysis,
   state,
   phase,
@@ -61,6 +65,17 @@ export function WordDisplay({
         >
           {word}
         </span>
+        {ipa.text && (
+          <span
+            className="ipa text-base sm:text-lg text-neutral-600"
+            title={ipa.origin === "wiktionary" ? IPA_SOURCE : "Generated from the aligned ARPAbet phonemes"}
+          >
+            /{ipa.text}/
+            {ipa.origin === "auto" && (
+              <span className="ml-2 font-mono text-[10px] uppercase tracking-wider text-neutral-400">auto</span>
+            )}
+          </span>
+        )}
         {analysis && <ResultBadge result={getWordResult(analysis.phonemes)} />}
       </div>
 
@@ -71,12 +86,13 @@ export function WordDisplay({
               key={`${phoneme.index}-${phoneme.phoneme}`}
               type="button"
               onClick={() => onSelectPhoneme(index)}
-              title={`/${phoneme.phoneme}/ — ${Math.round(phoneme.userDurationMs)} ms`}
-              className={`border px-2 py-1 font-mono text-xs cursor-pointer transition-colors ${
+              aria-label={`${phoneme.phoneme} — ${Math.round(phoneme.userDurationMs)} ms`}
+              title={`/${toIpa(phoneme.phoneme)}/ (${phoneme.phoneme}) — ${Math.round(phoneme.userDurationMs)} ms`}
+              className={`ipa border px-2 py-1 text-xs cursor-pointer transition-colors ${
                 PHONEME_STYLE[phoneme.verdict]
               } ${selectedPhonemeIndex === index ? "ring-2 ring-neutral-900 ring-offset-1" : ""}`}
             >
-              {phoneme.phoneme}
+              {toIpa(phoneme.phoneme)}
             </button>
           ))}
         </div>

@@ -1,2 +1,6 @@
 @import "tailwindcss";
 
+.ipa {
+  font-family: "Charis SIL", "Noto Sans", "Segoe UI", "Arial Unicode MS", sans-serif;
+}
+

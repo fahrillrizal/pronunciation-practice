@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { describe, it } from "node:test";
-import { findSpeechBounds } from "../../src/core/energy.ts";
+import { findSpeechBounds, rmsDb } from "../../src/core/energy.ts";
 import { decodeWav, encodeWav, resample } from "../../src/core/wav.ts";
 import { sine } from "../helpers.ts";
 
@@ -14,6 +14,19 @@ describe("wav", () => {
 
   it("rejects non-WAV data", () => {
     assert.throws(() => decodeWav(new ArrayBuffer(44)));
+  });
+
+  it("keeps speech-band energy and suppresses aliasing at common microphone rates", () => {
+    for (const sampleRate of [44100, 48000]) {
+      const level = (hz: number) => {
+        const input = sine(hz, 100, sampleRate);
+        const { samples } = resample({ sampleRate, samples: input }, 16000);
+        assert.equal(samples.length, 1600);
+        return rmsDb(samples, 32, samples.length - 32) - rmsDb(input);
+      };
+      assert.ok(Math.abs(level(6000)) < 0.2);
+      assert.ok(level(10000) < -45);
+    }
   });
 
   it("resamples 48 kHz to 16 kHz preserving duration and pitch", () => {

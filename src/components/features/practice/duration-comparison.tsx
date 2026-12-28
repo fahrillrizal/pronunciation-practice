@@ -1,3 +1,4 @@
+import { toIpa } from "@/core/ipa";
 import type { Milliseconds, PhonemeScore, TimeSpan } from "@/types";
 import { getWordResult } from "@/lib/word-result";
 import { ResultBadge } from "@/components/ui";
@@ -79,7 +80,7 @@ export function DurationComparison({
       <div className="w-full overflow-x-auto pb-1">
         <svg
           viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
-          className="w-full min-w-[560px] h-auto select-none font-sans"
+          className="w-full min-w-140 h-auto select-none font-sans"
           role="group"
           aria-label="Comparison of reference and spoken phoneme durations"
         >
@@ -190,7 +191,7 @@ function PhonemeBar({ bar, x, width, y, verdict = "ok", labelAbove = false, sele
     <g
       role="button"
       tabIndex={0}
-      aria-label={`Phoneme ${bar.phoneme}`}
+      aria-label={`Phoneme ${bar.phoneme} (${toIpa(bar.phoneme)})`}
       className="cursor-pointer focus:outline-none"
       onClick={onSelect}
       onKeyDown={activate(onSelect)}
@@ -209,9 +210,9 @@ function PhonemeBar({ bar, x, width, y, verdict = "ok", labelAbove = false, sele
         x={x + width / 2}
         y={narrow ? labelY : y + 20}
         textAnchor="middle"
-        className={`font-mono text-[12px] ${style.text} ${narrow ? "font-medium" : "pointer-events-none"}`}
+        className={`ipa text-[12px] ${style.text} ${narrow ? "font-medium" : "pointer-events-none"}`}
       >
-        {bar.phoneme}
+        {toIpa(bar.phoneme)}
       </text>
       {narrow && (
         <line

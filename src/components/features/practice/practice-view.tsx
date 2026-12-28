@@ -1,7 +1,7 @@
 "use client";
 
 import { usePracticeState } from "@/hooks";
-import { REFERENCE_SOURCE } from "@/data";
+import { REFERENCE_SOURCE, wordIpa } from "@/data";
 import {
   TextInputPanel,
   RecordPanel,
@@ -38,7 +38,7 @@ export function PracticeView() {
 
   return (
     <div className="min-h-screen bg-neutral-100 text-neutral-900 font-sans antialiased">
-      <main className="max-w-[720px] mx-auto px-4 py-8 space-y-6">
+      <main className="max-w-180 mx-auto px-4 py-8 space-y-6">
         <header className="border-b border-neutral-200 pb-3">
           <h1 className="text-xl font-semibold tracking-tight text-neutral-900">
             Phoneme Pronunciation Practice
@@ -73,6 +73,7 @@ export function PracticeView() {
         {hasText && screenState !== "empty" && (
           <WordDisplay
             word={word}
+            ipa={wordIpa(word)}
             analysis={analysis}
             state={screenState}
             phase={recordingPhase}

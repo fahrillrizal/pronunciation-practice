@@ -8,9 +8,8 @@ import {
   MISMATCH_MIN_MEDIAN,
   MISMATCH_RELATIVE_RATIO,
 } from "./constants.ts";
+import { ARPABET_VOWELS, toIpa } from "./ipa.ts";
 import type { PhonemeMeasurement, PhonemeScore, PhonemeVerdict } from "./types.ts";
-
-const VOWELS = new Set(["AA", "AE", "AH", "AO", "AW", "AY", "EH", "ER", "EY", "IH", "IY", "OW", "OY", "UH", "UW"]);
 
 export function median(values: readonly number[]): number {
   if (values.length === 0) return 0;
@@ -35,8 +34,8 @@ export function scorePhonemes(
     const baseline = Math.max(MISMATCH_MIN_MEDIAN, calibration?.[m.index] ?? fallback);
     const relativeDistance = m.distance / baseline;
     const durationRatio = m.referenceDurationMs > 0 ? m.userDurationMs / m.referenceDurationMs : 1;
-    const vowelTooLong = VOWELS.has(m.phoneme) && durationRatio > DURATION_MISMATCH_MAX_RATIO;
-    const vowelTooShort = VOWELS.has(m.phoneme) && durationRatio < DURATION_MISMATCH_MIN_RATIO;
+    const vowelTooLong = ARPABET_VOWELS.has(m.phoneme) && durationRatio > DURATION_MISMATCH_MAX_RATIO;
+    const vowelTooShort = ARPABET_VOWELS.has(m.phoneme) && durationRatio < DURATION_MISMATCH_MIN_RATIO;
     let verdict: PhonemeVerdict = "ok";
     if (m.mappedFrames < LOW_CONFIDENCE_MIN_FRAMES) verdict = "low-confidence";
     else if (canCompare && relativeDistance > MISMATCH_RELATIVE_RATIO) verdict = "mismatch";
@@ -46,7 +45,7 @@ export function scorePhonemes(
 }
 
 function calloutFor(score: PhonemeScore): string | null {
-  const label = `/${score.phoneme.toLowerCase()}/`;
+  const label = `/${toIpa(score.phoneme)}/`;
   if (score.verdict === "low-confidence") return `The ${label} sound is barely audible in your speech.`;
 
   const ratio = score.referenceDurationMs > 0 ? score.userDurationMs / score.referenceDurationMs : 1;

@@ -67,29 +67,38 @@ export function encodeWav({ samples, sampleRate }: AudioClip): ArrayBuffer {
   return buffer;
 }
 
-// A moving average of one decimation period acts as a simple anti-alias filter
-// before linear interpolation.
+// Hann-windowed sinc with a transition band below the lower Nyquist frequency.
+function resamplingKernel(offset: number, radius: number, cutoff: number): Float64Array {
+  const weights = Float64Array.from({ length: 2 * radius }, (_, k) => {
+    const x = k - radius + 1 - offset;
+    const phase = Math.PI * cutoff * x;
+    const sinc = phase === 0 ? 1 : Math.sin(phase) / phase;
+    return sinc * (1 + Math.cos(Math.PI * x / radius));
+  });
+  const gain = weights.reduce((sum, w) => sum + w, 0);
+  return weights.map((w) => w / gain);
+}
+
 export function resample(clip: AudioClip, targetRate: number): AudioClip {
   if (clip.sampleRate === targetRate) return clip;
   const ratio = clip.sampleRate / targetRate;
-  const source = ratio > 1 ? movingAverage(clip.samples, Math.round(ratio)) : clip.samples;
-  const samples = new Float32Array(Math.floor(source.length / ratio));
+  const scale = Math.max(1, ratio);
+  const radius = Math.ceil(16 * scale);
+  const kernels = new Map<number, Float64Array>();
+  const samples = new Float32Array(Math.floor(clip.samples.length / ratio));
   for (let i = 0; i < samples.length; i++) {
-    const position = i * ratio;
-    const i0 = Math.floor(position);
-    const i1 = Math.min(source.length - 1, i0 + 1);
-    samples[i] = source[i0] + (source[i1] - source[i0]) * (position - i0);
+    const position = i * clip.sampleRate;
+    const remainder = position % targetRate;
+    let weights = kernels.get(remainder);
+    if (!weights) {
+      weights = resamplingKernel(remainder / targetRate, radius, 0.9 / scale);
+      kernels.set(remainder, weights);
+    }
+    const start = Math.floor(position / targetRate) - radius + 1;
+    const end = Math.min(weights.length, clip.samples.length - start);
+    let value = 0;
+    for (let k = Math.max(0, -start); k < end; k++) value += clip.samples[start + k] * weights[k];
+    samples[i] = value;
   }
   return { sampleRate: targetRate, samples };
-}
-
-function movingAverage(samples: Float32Array, width: number): Float32Array {
-  const out = new Float32Array(samples.length);
-  let sum = 0;
-  for (let i = 0; i < samples.length; i++) {
-    sum += samples[i];
-    if (i >= width) sum -= samples[i - width];
-    out[i] = sum / Math.min(i + 1, width);
-  }
-  return out;
 }

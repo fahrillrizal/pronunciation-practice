@@ -45,7 +45,7 @@ function calibrationFor(best: Candidate, others: readonly Candidate[]): number[]
   return segmentByPath(
     best.reference.phonemes,
     best.referenceMfcc.length,
-    other.referenceMfcc.length,
+    other.reference.durationMs,
     alignment,
   ).measurements.map((m) => m.distance);
 }
@@ -68,6 +68,7 @@ export function analyzeWord(
 
   const [start, end] = findSpeechBounds(userSamples, sampleRate);
   const speech = userSamples.subarray(start, end);
+  const userTotalMs = samplesToMs(speech.length, sampleRate);
   const userMfcc = applyCmvn(extractMfcc(speech));
 
   const candidates = alignToEach(userMfcc, references);
@@ -75,7 +76,7 @@ export function analyzeWord(
   const { measurements, userSpans } = segmentByPath(
     best.reference.phonemes,
     best.referenceMfcc.length,
-    userMfcc.length,
+    userTotalMs,
     best.alignment,
   );
   const phonemes = scorePhonemes(measurements, calibrationFor(best, candidates.slice(1)));
@@ -87,7 +88,7 @@ export function analyzeWord(
     phonemes,
     userSpans,
     referenceTotalMs: best.reference.durationMs,
-    userTotalMs: samplesToMs(speech.length, sampleRate),
+    userTotalMs,
     callouts: buildCallouts(phonemes),
     userBounds: [start, end],
   };

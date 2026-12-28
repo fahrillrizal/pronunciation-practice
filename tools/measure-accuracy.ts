@@ -15,6 +15,7 @@ interface IndexEntry {
 }
 
 interface ReferenceData {
+  durationMs: number;
   phonemes: PhonemeSegment[];
   normalized: FeatureMatrix;
 }
@@ -43,7 +44,7 @@ function reference(speaker: Speaker, word: string): ReferenceData {
   const dir = join(REF_DIR, speaker, word);
   const annotation = JSON.parse(readFileSync(join(dir, "annotation.json"), "utf8")) as ReferenceAnnotation;
   const mfcc = decodeFeatures(readArrayBuffer(join(dir, "mfcc.bin")), annotation.mfccFrames, annotation.mfccDims);
-  const data = { phonemes: annotation.phonemes, normalized: applyCmvn(mfcc) };
+  const data = { durationMs: annotation.durationMs, phonemes: annotation.phonemes, normalized: applyCmvn(mfcc) };
   cache.set(key, data);
   return data;
 }
@@ -82,7 +83,7 @@ function printSummary(label: string, values: readonly number[], unit = ""): void
 
 function boundaryErrors(from: ReferenceData, to: ReferenceData): { errors: number[]; cost: number } {
   const alignment = dtw(from.normalized, to.normalized);
-  const { userSpans } = segmentByPath(from.phonemes, from.normalized.length, to.normalized.length, alignment);
+  const { userSpans } = segmentByPath(from.phonemes, from.normalized.length, to.durationMs, alignment);
   const errors: number[] = [];
   for (let index = 1; index < to.phonemes.length; index++) {
     const span = userSpans[index];
@@ -191,7 +192,7 @@ function main(): void {
   console.log("");
   console.log("Diskriminasi DTW (normalizedCost)");
   printSummary("  kata sama, lintas penutur", correctCosts);
-  printSummary("  kata berbeda, penutur sama dengan target", wrongCosts);
+  printSummary("  kata berbeda, lintas penutur", wrongCosts);
   const same = summarize(correctCosts);
   const different = summarize(wrongCosts);
   const eer = equalErrorRate(correctCosts, wrongCosts);

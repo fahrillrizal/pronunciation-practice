@@ -1,3 +1,4 @@
+import { toIpa } from "@/core/ipa";
 import type { Milliseconds, PhonemeScore, TimeSpan } from "@/types";
 
 interface WaveformsProps {
@@ -59,7 +60,7 @@ export function Waveforms({
                 key={`marker-${marker.index}`}
                 role="button"
                 tabIndex={0}
-                aria-label={`Phoneme ${marker.phoneme}`}
+                  aria-label={`Phoneme ${marker.phoneme} (${toIpa(marker.phoneme)})`}
                 className="cursor-pointer focus:outline-none"
                 onClick={() => onSelectPhoneme(marker.index)}
                 onKeyDown={(event) => {
@@ -78,8 +79,8 @@ export function Waveforms({
                   strokeWidth="1.5"
                   strokeDasharray="2 2"
                 />
-                <text x={x} y="10" textAnchor="middle" className="font-mono text-[9px] fill-red-900 font-bold">
-                  {marker.phoneme}
+                <text x={x} y="10" textAnchor="middle" className="ipa text-[9px] fill-red-900 font-bold">
+                  {toIpa(marker.phoneme)}
                 </text>
               </g>
             );

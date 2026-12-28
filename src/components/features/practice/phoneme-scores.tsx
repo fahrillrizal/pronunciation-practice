@@ -1,3 +1,4 @@
+import { toIpa } from "@/core/ipa";
 import type { PhonemeScore } from "@/types";
 
 interface PhonemeScoresProps {
@@ -33,12 +34,14 @@ export function PhonemeScores({ phonemes, selectedPhonemeIndex, onSelectPhoneme 
             key={`${phoneme.index}-${phoneme.phoneme}`}
             type="button"
             onClick={() => onSelectPhoneme(index)}
-            aria-label={`Phoneme ${phoneme.phoneme}, ${VERDICT_LABEL[phoneme.verdict]}`}
+            aria-label={`Phoneme ${phoneme.phoneme} (${toIpa(phoneme.phoneme)}), ${VERDICT_LABEL[phoneme.verdict]}`}
             className={`w-full flex items-center gap-3 px-2 py-1 text-left cursor-pointer transition-colors ${
               selectedPhonemeIndex === index ? "bg-neutral-100" : "hover:bg-neutral-50"
             }`}
           >
-            <span className="w-10 shrink-0 font-mono text-xs font-medium text-neutral-700">{phoneme.phoneme}</span>
+            <span className="ipa w-10 shrink-0 text-xs font-medium text-neutral-700">
+              {toIpa(phoneme.phoneme)}
+            </span>
             <span className="flex-1 h-3 bg-neutral-100">
               <span
                 className={`block h-full ${phoneme.verdict === "mismatch" ? "bg-red-700" : phoneme.verdict === "low-confidence" ? "bg-neutral-400" : "bg-neutral-700"}`}

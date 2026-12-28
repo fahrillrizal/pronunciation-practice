@@ -32,6 +32,7 @@ Buka `http://localhost:3000`.
 | `npm test` | Unit test `src/core` |
 | `npm run refs:build` | Membangun `public/ref/` dan indeks kata dari dataset |
 | `npm run annotations:fetch` | Mengunduh anotasi FestVox ke `dataset/*/utts/` |
+| `npm run ipa:fetch` | Mengunduh transkripsi IPA Wiktionary ke `src/data/ipa-transcriptions.json` |
 | `npm run accuracy:measure` | Mengukur boundary error dan diskriminasi DTW |
 | `npm run build` | Build statis ke `out/` |
 
@@ -47,11 +48,20 @@ menghitung MFCC, dan menulis `audio.wav`, `mfcc.bin`, serta `annotation.json`
 untuk setiap penutur. Hanya kata yang punya deret fonem sama pada kedua penutur
 yang masuk indeks.
 
+Transkripsi IPA ditampilkan sebagai lapisan tampilan: `broad.tsv` word2ipa
+(Wiktionary/Wiktextract, **CC BY-SA 3.0**) diunduh sekali lewat
+`npm run ipa:fetch` dan hasilnya disimpan di `src/data/ipa-transcriptions.json`.
+Scoring tetap memakai label ARPAbet dari anotasi ARCTIC.
+
 ## Pengukuran Akurasi
 
 ```bash
 npm run accuracy:measure
 ```
+
+## Dokumentasi Teknis
+
+Detail spesifikasi matematis, parameter MFCC, band DTW, dual-speaker scoring baseline, dan pemetaan fonem IPA dicatat di [docs/ALGORITHM_AND_PHONETICS.md](docs/ALGORITHM_AND_PHONETICS.md).
 
 Skrip ini memakai aset yang sudah ada untuk mengukur:
 

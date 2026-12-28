@@ -38,6 +38,8 @@ describe("analyzeWord", () => {
     const result = analyzeWord(padded, 16000, [bdl.reference, slt.reference]);
 
     assert.equal(result.speaker, "slt");
+    assert.equal(result.userSpans.at(-1)?.endMs, result.userTotalMs);
+    assert.equal(result.phonemes.reduce((sum, p) => sum + p.userDurationMs, 0), result.userTotalMs);
     assert.deepEqual(result.phonemes.map((p) => p.phoneme), ["TH", "IH", "NG", "K"]);
     assert.ok(result.phonemes.every((p) => p.verdict !== "mismatch"));
   });

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { toIpa } from "@/core/ipa";
 import type { ArticulationEntry, PhonemeScore } from "@/types";
 
 interface ArticulationPanelProps {
@@ -57,7 +58,7 @@ export function ArticulationPanel({
         aria-labelledby="articulation-title"
         className="fixed z-50 bg-white border-neutral-300 shadow-none
           inset-x-0 bottom-0 max-h-[85vh] border-t overflow-y-auto
-          md:inset-y-0 md:right-0 md:left-auto md:w-[380px] md:max-h-full md:border-l md:border-t-0"
+          md:inset-y-0 md:right-0 md:left-auto md:w-95 md:max-h-full md:border-l md:border-t-0"
       >
         <div className="p-6 space-y-6">
           {/* Header */}
@@ -68,10 +69,11 @@ export function ArticulationPanel({
               </span>
               <h2
                 id="articulation-title"
-                className="text-2xl font-mono font-bold text-neutral-900"
+                className="ipa text-2xl font-bold text-neutral-900"
               >
-                /{phonemeName}/
+                /{toIpa(phonemeName)}/
               </h2>
+              <span className="font-mono text-[11px] text-neutral-400">{phonemeName}</span>
             </div>
             <button
               ref={closeRef}
